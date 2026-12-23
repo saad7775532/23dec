@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank You Anaya ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=VT323&display=swap" rel="stylesheet">
+<style>
+@property --blink{syntax:"<number>";inherits:false;initial-value:0}
+@property --wx{syntax:"<number>";inherits:false;initial-value:0}
+@property --wy{syntax:"<number>";inherits:false;initial-value:0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;background:#000;color:#f6eaf2;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,30px);padding:20px 14px 70px;text-align:center}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.monitor{position:relative;width:min(900px,100%,108vh);padding:clamp(8px,1.6vw,18px);border-radius:24px;background:linear-gradient(160deg,#1d1a24,#08070b 60%);animation:neon 9s ease-in-out infinite,boot 1.8s ease-out both}
+.screen{position:relative;overflow:hidden;border-radius:14px/20px;background:#030106}
+#eyes{display:block;width:100%;aspect-ratio:640/280;image-rendering:pixelated;animation:blink 6s infinite,wander 11s ease-in-out infinite}
+.screen::before,.screen::after{content:"";position:absolute;inset:0;pointer-events:none}
+.screen::before{background:repeating-linear-gradient(0deg,#0000 0 2px,#0008 2px 4px),repeating-linear-gradient(90deg,#f0306012 0 1px,#30f08008 1px 2px,#4060ff14 2px 3px);animation:flicker .18s steps(2) infinite}
+.screen::after{background:linear-gradient(#0000,#b9a0ff14,#0000) 0 0/100% 30% no-repeat,radial-gradient(ellipse,#0000 50%,#000e 100%);animation:roll 7s linear infinite}
+h1{font:400 clamp(2.1rem,7vw,4.2rem)/1.1 VT323,monospace;letter-spacing:.08em;min-height:1.1em;position:relative;text-shadow:0 0 8px #ff4d8d,0 0 24px #9b4dff,0 0 48px #3b6bff}
+h1::after{content:"▌";color:#ff4d8d;animation:caret .8s steps(1) infinite}
+h1.done::after{display:none}
+p{position:relative;max-width:34ch;font:italic 500 clamp(1.1rem,2.6vw,1.5rem)/1.5 "Cormorant Garamond",Georgia,serif;color:#d9c6e6;opacity:0;transform:translateY(10px);transition:2.4s}
+p.show{opacity:1;transform:none}
+#heart{position:relative;width:46px;fill:#ff2f6d;filter:drop-shadow(0 0 8px #ff2f6d) drop-shadow(0 0 22px #b0208a);animation:beat 1.5s ease-in-out infinite}
+button{position:fixed;right:14px;bottom:14px;padding:8px 16px;border-radius:30px;border:1px solid #9b4dff88;background:#0b0612cc;color:#f6eaf2;font:1.15rem VT323,monospace;cursor:pointer}
+button:focus-visible{outline:2px solid #ff4d8d;outline-offset:3px}
+@keyframes blink{0%,40%,46%,83%,87%,89%,93%,100%{--blink:0}43%,85%,91%{--blink:1}}
+@keyframes wander{0%,100%{--wx:0;--wy:0}12%,22%{--wx:-1;--wy:0}32%,40%{--wx:1;--wy:.1}52%,60%{--wx:0;--wy:-1}70%,78%{--wx:.2;--wy:1}88%{--wx:-.6;--wy:-.5}}
+@keyframes neon{0%,100%{box-shadow:0 0 40px #ff204f55,0 0 110px #ff204f22}33%{box-shadow:0 0 45px #9b30ff66,0 0 120px #9b30ff2a}66%{box-shadow:0 0 45px #2860ff66,0 0 120px #2860ff2a}}
+@keyframes boot{from{opacity:0;filter:brightness(3);transform:scaleY(.02)}40%{opacity:1}}
+@keyframes flicker{50%{opacity:.86}}
+@keyframes roll{from{background-position:0 -50%,0 0}to{background-position:0 150%,0 0}}
+@keyframes caret{50%{opacity:0}}
+@keyframes beat{15%,45%{transform:scale(1.2)}30%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.screen::before,.screen::after,.monitor,#heart{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="monitor"><div class="screen"><canvas id="eyes" width="640" height="280" role="img" aria-label="Two animated eyes that follow your cursor"></canvas></div></div>
+<h1 id="title" aria-label="Thank you Anaya"></h1>
+<p id="sub">Some people make ordinary moments special. Thank you for being one of them.</p>
+<svg id="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M16 29C6 21 0 15 0 8.5 0 3.5 3.8 0 8.3 0c3.2 0 6 1.800 7.700 4.600C17.700 1.800 20.500 0 23.700 0 28.200 0 32 3.500 32 8.500 32 15 26 21 16 29Z"/></svg>
+<button id="sound" type="button">♪ Play music</button>
+<script>
+const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), TAU=Math.PI*2;
+const eyes=$('eyes'), g=eyes.getContext('2d');
+
+/* iris texture, drawn once */
+const iris=document.createElement('canvas'); iris.width=iris.height=120;
+(()=>{const c=iris.getContext('2d');c.translate(60,60);
+const disc=(r,f)=>{c.fillStyle=f;c.beginPath();c.arc(0,0,r,0,TAU);c.fill()};
+const grad=c.createRadialGradient(0,0,12,0,0,58);
+[[0,'#e2a15a'],[.3,'#8d4a72'],[.65,'#5a3bb0'],[1,'#120a30']].forEach(s=>grad.addColorStop(...s));
+disc(58,grad);
+for(let i=0;i<900;i++){const a=rnd(0,TAU),r=rnd(20,35);c.strokeStyle=`hsla(${rnd(210,320)},80%,${rnd(30,80)}%,.35)`;c.lineWidth=rnd(.5,1.5);c.beginPath();c.moveTo(Math.cos(a)*r,Math.sin(a)*r);const e=r+rnd(6,22);c.lineTo(Math.cos(a+rnd(-.08,.08))*e,Math.sin(a+rnd(-.08,.08))*e);c.stroke()}
+c.lineWidth=5;c.strokeStyle='#0a0418';c.beginPath();c.arc(0,0,56,0,TAU);c.stroke();
+disc(23,'#020104')})();
+
+/* pointer tracking */
+let px=0,py=0,last=-1e9,mix=0;
+function point(e){const r=eyes.getBoundingClientRect();px=(e.clientX-r.left)*640/r.width;py=(e.clientY-r.top)*280/r.height;last=performance.now()}
+addEventListener('pointermove',point);addEventListener('pointerdown',point);
+const looks=[{x:0,y:0},{x:0,y:0}];
+
+function drawEye(i,cx,blink,wx,wy){
+  const cy=148,w=118,s=i?-1:1;
+  let tx=wx*34,ty=wy*17;
+  const dx=px-cx,dy=py-cy,d=Math.hypot(dx,dy)||1,k=Math.min(d/220,1);
+  tx+=(dx/d*k*36-tx)*mix; ty+=(dy/d*k*20-ty)*mix;
+  const L=looks[i];L.x+=(tx-L.x)*.12;L.y+=(ty-L.y)*.12;
+  const L0=[cx-w,cy+(i?-4:8)],R0=[cx+w,cy+(i?8:-4)];
+  const open=1-blink, top=cy+38-(112-L.y*.6)*open, bot=cy+66-(i?0:0)-(1-open)*26;
+  const c1=[cx-w*.55,top],c2=[cx+w*.55,top];
+  const upper=()=>{g.moveTo(...L0);g.bezierCurveTo(...c1,...c2,...R0)};
+  const shape=()=>{g.beginPath();upper();g.bezierCurveTo(cx+w*.5,bot,cx-w*.5,bot,...L0);g.closePath()};
+
+  /* skin glow */
+  let f=g.createRadialGradient(cx,cy,30,cx,cy,165);
+  f.addColorStop(0,'#5a2c3a');f.addColorStop(.6,'#241019');f.addColorStop(1,'#0000');
+  g.fillStyle=f;g.fillRect(cx-170,0,340,280);
+
+  g.save();shape();g.clip();
+  f=g.createRadialGradient(cx,cy,10,cx,cy,w);
+  f.addColorStop(0,'#f1e6ee');f.addColorStop(.6,'#b9a3b8');f.addColorStop(1,'#48202f');
+  g.fillStyle=f;g.fillRect(cx-w,cy-90,w*2,180);
+  g.strokeStyle='#a0203844';g.lineWidth=1;
+  for(let n=0;n<10;n++){const side=n%2?1:-1,y=cy+(n-5)*5;g.beginPath();g.moveTo(cx+side*w,y);g.quadraticCurveTo(cx+side*85,y+(n%3-1)*9,cx+side*65,y*.7+cy*.3);g.stroke()}
+  const ix=cx+L.x,iy=cy-2+L.y;
+  g.drawImage(iris,ix-52,iy-52,104,104);
+  g.fillStyle='#fffd';g.beginPath();g.ellipse(ix-15,iy-17,9,7,-.6,0,TAU);g.fill();
+  g.fillStyle='#ff5a8caa';g.beginPath();g.arc(ix+19,iy+15,4,0,TAU);g.fill();
+  g.shadowColor='#000';g.shadowBlur=22;g.lineWidth=15;g.strokeStyle='#1a0710cc';g.beginPath();upper();g.stroke();
+  g.restore();
+
+  g.lineCap='round';
+  g.strokeStyle='#c96f7c99';g.lineWidth=2;shape();g.stroke();
+  g.strokeStyle='#09030a';g.lineWidth=7;g.beginPath();upper();g.stroke();
+  /* lashes curl upward when open, down when closed */
+  for(let n=1;n<34;n++){
+    const t=n/34,u=1-t,q=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];
+    const at=a=>q[0]*L0[a]+q[1]*c1[a]+q[2]*c2[a]+q[3]*R0[a];
+    const x=at(0),y=at(1),out=(t-.5)*s*-1,len=(16+10*Math.sin(t*Math.PI)+(n*7%5)*2)*(1+out*.5),dir=open>.35?-1:1,bend=(t-.5)*42;
+    g.lineWidth=1.8;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+bend*.4,y+dir*len*.8,x+bend,y+dir*len*.85);g.stroke();
+  }
+  /* crease and brow */
+  g.strokeStyle='#8a455877';g.lineWidth=3;g.beginPath();g.moveTo(cx-w*.9,cy-30);g.bezierCurveTo(cx-55,cy-102,cx+55,cy-102,cx+w*.9,cy-34);g.stroke();
+  g.strokeStyle='#4a2434aa';g.lineWidth=1.5;
+  for(let n=0;n<90;n++){const t=n/90,x=cx-110+t*220,y=44-Math.sin(t*Math.PI)*22+(n*13%11);g.beginPath();g.moveTo(x,y);g.lineTo(x+s*-11,y-6);g.stroke()}
+}
+
+/* stars and floating particles */
+const sky=$('sky'),sc=sky.getContext('2d');let dots=[];
+function resize(){sky.width=innerWidth;sky.height=innerHeight;dots=Array.from({length:innerWidth<700?70:150},(_,i)=>({x:rnd(0,innerWidth),y:rnd(0,innerHeight),r:i%3?rnd(.3,1.2):rnd(1,2.6),v:i%3?0:rnd(.1,.5),p:rnd(0,TAU),c:['#ff4d7d','#a764ff','#5c8bff'][i%9/3|0]}))}
+addEventListener('resize',resize);resize();
+
+function frame(t){
+  const cs=getComputedStyle(eyes),v=n=>parseFloat(cs.getPropertyValue(n))||0;
+  mix+=((t-last<2500?1:0)-mix)*.05;
+  g.clearRect(0,0,640,280);
+  drawEye(0,170,v('--blink'),v('--wx'),v('--wy'));
+  drawEye(1,470,v('--blink'),v('--wx'),v('--wy'));
+  sc.clearRect(0,0,sky.width,sky.height);
+  for(const d of dots){
+    d.y-=d.v;if(d.y<-5)d.y=sky.height+5;
+    sc.globalAlpha=.25+.55*Math.abs(Math.sin(t/1400+d.p));
+    sc.fillStyle=d.v?d.c:'#fff';sc.beginPath();sc.arc(d.x+(d.v?Math.sin(t/2000+d.p)*14:0),d.y,d.r,0,TAU);sc.fill();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* typing, then fade in */
+const chars=Array.from('THANK YOU ANAYA').concat(' ❤️');let n=0;
+(function type(){
+  $('title').textContent+=chars[n++];
+  if(n<chars.length)setTimeout(type,140);
+  else{$('sub').classList.add('show');setTimeout(()=>$('title').classList.add('done'),2500)}
+})();
+
+/* soft generated music: slow chords and bell notes, no audio files */
+let ac,master,on=false,step=0,timer;
+const chords=[[220,261.63,329.63],[174.61,220,261.63],[130.81,196,329.63],[196,246.94,293.66]];
+function tone(f,at,len,vol){const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(vol,at+Math.min(len/3,1.5));a.gain.linearRampToValueAtTime(0,at+len);o.connect(a).connect(master);o.start(at);o.stop(at+len)}
+function play(){const c=chords[step++%4],t=ac.currentTime+.05;c.forEach(f=>tone(f,t,6,.09));[0,2,1,2].forEach((i,k)=>tone(c[i]*2,t+k*1.25,2.2,.05))}
+function setSound(state){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}
+  on=state;clearInterval(timer);
+  master.gain.setTargetAtTime(on?1:0,ac.currentTime,.3);
+  if(on){ac.resume();play();timer=setInterval(play,5000)}
+  $('sound').textContent=on?'🔇 Mute music':'♪ Play music';
+}
+$('sound').onclick=()=>setSound(!on);
+/* browsers only allow audio after a tap, click or key press */
+function first(e){if(e.target!==$('sound')&&!ac)setSound(true)}
+addEventListener('click',first);addEventListener('keydown',e=>{if(e.key!=='Tab')first(e)});
+</script>
+</body>
+</html>
